@@ -148,6 +148,31 @@ test("self-built names are YAML-quoted and remain ordered without airport expans
   assert.deepEqual(pool, { name: "🏠 自建节点", type: "select", proxies: nodes.map((node) => node.name) });
 });
 
+test("replacing VPS secrets removes retired nodes from both clients without changing policies", async () => {
+  const retiredNodes = JSON.parse(env.VPS_NODES);
+  const replacementNodes = [
+    { name: "VPS-Taiwan", type: "vless", server: "192.0.2.3", port: 443, uuid: "test-only" },
+    retiredNodes[1],
+  ];
+  const replacementEnv = { ...env, VPS_NODES: JSON.stringify(replacementNodes) };
+  for (const path of ["/clashmi.yaml", "/clashverge.yaml"]) {
+    const before = parseYaml(await (await worker.fetch(request(path), env)).text());
+    const after = parseYaml(await (await worker.fetch(request(path), replacementEnv)).text());
+    assert.deepEqual(after.proxies, replacementNodes);
+    const pool = after["proxy-groups"].find((group) => group.name === "🏠 自建节点");
+    assert.deepEqual(pool.proxies, ["VPS-Taiwan", "VPS-KR"]);
+    assert.deepEqual(after.rules, before.rules);
+    assert.deepEqual(after.dns, before.dns);
+    assert.deepEqual(after["proxy-providers"], before["proxy-providers"]);
+    assert.deepEqual(
+      after["proxy-groups"].filter((group) => group.name !== pool.name),
+      before["proxy-groups"].filter((group) => group.name !== pool.name),
+    );
+    assert.ok(!JSON.stringify(after).includes(retiredNodes[0].name));
+    assert.ok(!JSON.stringify(after).includes(retiredNodes[0].server));
+  }
+});
+
 test("HEAD returns metadata without configuration body", async () => {
   const response = await worker.fetch(request("/", "HEAD"), env);
   assert.equal(response.status, 200);
