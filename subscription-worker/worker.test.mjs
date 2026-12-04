@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
@@ -13,8 +14,16 @@ await entry.evaluate();
 const worker = entry.namespace.default;
 const env = {
   AIRPORT_URL: "https://airport.example/sub?key=sample",
-  VPS_NODES: JSON.stringify([{ name: "VPS-KR", type: "vless", server: "192.0.2.1", port: 443, uuid: "test-only" }]),
+  VPS_NODES: JSON.stringify([
+    { name: "VPS-Tokyo", type: "vless", server: "192.0.2.1", port: 443, uuid: "test-only" },
+    { name: "VPS-KR", type: "vless", server: "192.0.2.2", port: 443, uuid: "test-only" },
+  ]),
 };
+
+function parseYaml(text) {
+  return JSON.parse(execFileSync("ruby", ["-E", "UTF-8", "-r", "yaml", "-r", "json", "-e",
+    "puts JSON.generate(YAML.load(STDIN.read))"], { input: text, encoding: "utf8" }));
+}
 
 function request(path = "/clashmi.yaml", method = "GET") {
   return new Request(`https://sub.example${path}`, { method });
@@ -80,6 +89,63 @@ test("serves per-client bases that share the same policy", async () => {
   assert.ok(!/^tun:|^mixed-port:|^port:|^socks-port:/m.test(mac));
   const policyOf = (text) => text.slice(text.indexOf("\nrules:")).trim();
   assert.equal(policyOf(mac), policyOf(ios));
+});
+
+test("both clients default proxy rules to a manual VPS-only pool without cycles", async () => {
+  const source = parseYaml(await readFile(new URL("../mihomo_common.yaml", import.meta.url), "utf8"));
+  const protectedDefaults = new Map([
+    ["🍎 Apple", "DIRECT"], ["🎮 Steam", "DIRECT"], ["🪟 Microsoft", "DIRECT"],
+    ["🎯 全球直连", "DIRECT"], ["🛑 全球拦截", "REJECT"],
+    ["🍃 应用净化", "REJECT"], ["🆎 AdBlock", "REJECT"],
+  ]);
+  for (const path of ["/clashmi.yaml", "/clashverge.yaml"]) {
+    const config = parseYaml(await (await worker.fetch(request(path), env)).text());
+    assert.deepEqual(config.rules, source.rules);
+    const groups = new Map(config["proxy-groups"].map((group) => [group.name, group]));
+    const pool = groups.get("🏠 自建节点");
+    assert.equal(pool.type, "select");
+    assert.deepEqual(pool.proxies, ["VPS-Tokyo", "VPS-KR"]);
+    assert.equal(pool.use, undefined);
+    assert.equal(pool["include-all-providers"], undefined);
+    assert.equal(pool["include-all-proxies"], undefined);
+    assert.equal(groups.get("🌐 Default").proxies[0], pool.name);
+    for (const [name, target] of protectedDefaults) {
+      assert.equal(groups.get(name).proxies[0], target, name);
+    }
+    const proxyTargets = new Set(config.rules.map((rule) => {
+      const parts = rule.split(",");
+      return parts.at(parts.at(-1) === "no-resolve" ? -2 : -1);
+    }).filter((name) => name !== "DIRECT" && name !== "REJECT" && !protectedDefaults.has(name)));
+    assert.equal(proxyTargets.size, 25);
+    for (const name of proxyTargets) {
+      assert.equal(groups.get(name).type, "select", name);
+      assert.equal(groups.get(name).proxies[0], name === "🌐 Default" ? pool.name : "🌐 Default", name);
+    }
+    const visiting = new Set();
+    const visited = new Set();
+    function visit(name) {
+      assert.ok(!visiting.has(name), `Proxy group cycle: ${name}`);
+      if (visited.has(name)) return;
+      visiting.add(name);
+      for (const candidate of groups.get(name).proxies || []) {
+        if (groups.has(candidate)) visit(candidate);
+      }
+      visiting.delete(name);
+      visited.add(name);
+    }
+    for (const name of groups.keys()) visit(name);
+    assert.equal(groups.get("🧭 手动选择")["include-all-providers"], true);
+  }
+});
+
+test("self-built names are YAML-quoted and remain ordered without airport expansion", async () => {
+  const nodes = [
+    { name: 'VPS: "Tokyo"', type: "vless", server: "192.0.2.1", port: 443 },
+    { name: "VPS-KR", type: "vless", server: "192.0.2.2", port: 443 },
+  ];
+  const config = parseYaml(await (await worker.fetch(request(), { ...env, VPS_NODES: JSON.stringify(nodes) })).text());
+  const pool = config["proxy-groups"].find((group) => group.name === "🏠 自建节点");
+  assert.deepEqual(pool, { name: "🏠 自建节点", type: "select", proxies: nodes.map((node) => node.name) });
 });
 
 test("HEAD returns metadata without configuration body", async () => {

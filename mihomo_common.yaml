@@ -5,39 +5,41 @@ profile:
   store-selected: true
 
 proxy-groups:
-  - {name: "📦 Notion", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT, "🌐 Default"]}
+  # The subscription Worker pins this group to VPS_NODES only, never airport providers.
+  - {name: "🏠 自建节点", type: select, include-all-proxies: true}
+  - {name: "📦 Notion", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT]}
   - {name: "🍎 Apple", type: select, proxies: [DIRECT, "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🤖 ChatGPT", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🧡 Claude", type: select, proxies: ["🇸🇬 SG", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "💠 Gemini", type: select, proxies: ["🇺🇸 US", "🇯🇵 JP", "🇸🇬 SG", "🇭🇰 HK", "🇹🇼 TW", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🧠 AI", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "📨 Telegram", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "📞 即时通讯", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "💬 社交媒体", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🎬 YouTube", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🎥 Netflix", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🎵 TikTok", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "📸 Instagram", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🐦 X", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🛠 GitHub", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🚝 测速工具", type: select, proxies: [DIRECT, "🧭 手动选择", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
+  - {name: "🤖 ChatGPT", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "🧡 Claude", type: select, proxies: ["🌐 Default", "🇸🇬 SG", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "💠 Gemini", type: select, proxies: ["🌐 Default", "🇺🇸 US", "🇯🇵 JP", "🇸🇬 SG", "🇭🇰 HK", "🇹🇼 TW", "🧊 冷门节点"]}
+  - {name: "🧠 AI", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "📨 Telegram", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "📞 即时通讯", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "💬 社交媒体", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "🎬 YouTube", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "🎥 Netflix", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "🎵 TikTok", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "📸 Instagram", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "🐦 X", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "🛠 GitHub", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
+  - {name: "🚝 测速工具", type: select, proxies: ["🌐 Default", DIRECT, "🧭 手动选择", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
   - {name: "🎮 Steam", type: select, proxies: [DIRECT, "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🟦 OKX", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT, "🌐 Default"]}
-  - {name: "🟨 Binance", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT, "🌐 Default"]}
-  - {name: "🟪 Bybit", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT, "🌐 Default"]}
-  - {name: "🟥 Adobe", type: select, proxies: [REJECT, DIRECT, "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
+  - {name: "🟦 OKX", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT]}
+  - {name: "🟨 Binance", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT]}
+  - {name: "🟪 Bybit", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT]}
+  - {name: "🟥 Adobe", type: select, proxies: ["🌐 Default", REJECT, DIRECT, "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
   - {name: "🛑 全球拦截", type: select, proxies: [REJECT, DIRECT]}
   - {name: "🍃 应用净化", type: select, proxies: [REJECT, DIRECT]}
   - {name: "🆎 AdBlock", type: select, proxies: [REJECT, DIRECT]}
-  - {name: "🔎 Google", type: select, proxies: ["🇺🇸 US", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "☁️ cloudflare", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
+  - {name: "🔎 Google", type: select, proxies: ["🌐 Default", "🇺🇸 US", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🧊 冷门节点"]}
+  - {name: "☁️ cloudflare", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
   - {name: "🪟 Microsoft", type: select, proxies: [DIRECT, "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
-  - {name: "🚀 手动选择", type: select, proxies: ["♻️ 自动选择", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🧭 手动选择", DIRECT]}
-  - {name: "🌐 Default", type: select, proxies: ["🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "♻️ 自动选择", "🧭 手动选择", DIRECT]}
+  - {name: "🚀 手动选择", type: select, proxies: ["🌐 Default", "♻️ 自动选择", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🧭 手动选择", DIRECT]}
+  - {name: "🌐 Default", type: select, proxies: ["🏠 自建节点", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🧭 手动选择", DIRECT]}
   - {name: "🎯 全球直连", type: select, proxies: [DIRECT, "🚀 手动选择", "♻️ 自动选择"]}
   - {name: "🐟 漏网之鱼", type: select, proxies: ["🌐 Default", DIRECT, "♻️ 自动选择", "🧊 冷门节点", "🧭 手动选择", "🚀 手动选择"]}
   - {name: "🧭 手动选择", type: select, include-all-proxies: true}
-  - {name: "♻️ 自动选择", type: url-test, include-all-proxies: true, url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
+  - {name: "♻️ 自动选择", type: select, proxies: ["🌐 Default", "🧭 手动选择", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}
   - {name: "🇭🇰 HK", type: url-test, include-all-proxies: true, filter: "(?i)香港|HK|Hong", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
   - {name: "🇹🇼 TW", type: url-test, include-all-proxies: true, filter: "(?i)台湾|TW|Taiwan|Taipei|hinet", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
   - {name: "🇯🇵 JP", type: url-test, include-all-proxies: true, filter: "(?i)日本|JP|Japan|Tokyo|Osaka", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}

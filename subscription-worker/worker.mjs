@@ -29,8 +29,11 @@ export function buildConfiguration(env, base = defaultClient.base) {
       || node.port < 1 || node.port > 65535) throw new Error("Invalid VPS node");
     names.add(node.name);
   }
-  // Shared pools include local VPS nodes and the independently updated airport provider.
-  const policy = commonPolicy.replaceAll(
+  // Pin the manual self-built pool to private VPS names before expanding airport pools.
+  const policy = commonPolicy.replace(
+    '- {name: "🏠 自建节点", type: select, include-all-proxies: true}',
+    `- ${JSON.stringify({ name: "🏠 自建节点", type: "select", proxies: [...names] })}`,
+  ).replaceAll(
     "include-all-proxies: true",
     "include-all-proxies: true, include-all-providers: true",
   );
