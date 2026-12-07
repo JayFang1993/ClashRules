@@ -226,6 +226,10 @@ rules:
   - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
   - IP-CIDR,43.167.232.32/32,DIRECT,no-resolve
   - IP-CIDR,43.128.130.57/32,DIRECT,no-resolve
+  # Fail QUIC (HTTP/3) fast instead of stalling: UDP 443 through the TCP-based
+  # REALITY tunnel just times out, so clients fall back to HTTP/2 immediately.
+  # Corporate, Zoom and LAN rules above still resolve to DIRECT first.
+  - AND,((NETWORK,udp),(DST-PORT,443)),REJECT
   - DOMAIN-SUFFIX,qingyingyong.net,♻️ 自动选择
   - DOMAIN-SUFFIX,workers.dev,♻️ 自动选择
   - RULE-SET,Broker,🚀 手动选择
