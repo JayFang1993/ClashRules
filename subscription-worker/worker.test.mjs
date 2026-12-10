@@ -173,6 +173,24 @@ test("replacing VPS secrets removes retired nodes from both clients without chan
   }
 });
 
+test("supports mixed hysteria2 and vless self-built pools and matches US Los Angeles filter", async () => {
+  const mixedNodes = [
+    { name: "GCP-新加坡-HY2", type: "hysteria2", server: "192.0.2.10", port: 443, password: "sample-password", sni: "bing.com", "skip-cert-verify": true },
+    { name: "GCP-香港-HY2", type: "hysteria2", server: "192.0.2.11", port: 443, password: "sample-password", sni: "bing.com", "skip-cert-verify": true },
+    { name: "GCP-洛杉矶-HY2", type: "hysteria2", server: "192.0.2.12", port: 443, password: "sample-password", sni: "bing.com", "skip-cert-verify": true },
+    { name: "GCP-台湾-REALITY", type: "vless", server: "192.0.2.13", port: 443, uuid: "test-only" },
+  ];
+  const mixedEnv = { ...env, VPS_NODES: JSON.stringify(mixedNodes) };
+  for (const path of ["/clashmi.yaml", "/clashverge.yaml"]) {
+    const config = parseYaml(await (await worker.fetch(request(path), mixedEnv)).text());
+    assert.deepEqual(config.proxies, mixedNodes);
+    const pool = config["proxy-groups"].find((group) => group.name === "🏠 自建节点");
+    assert.deepEqual(pool.proxies, mixedNodes.map((node) => node.name));
+    const usGroup = config["proxy-groups"].find((group) => group.name === "🇺🇸 US");
+    assert.match("GCP-洛杉矶-HY2", new RegExp(usGroup.filter.replace(/^\(\?i\)/, ""), "i"));
+  }
+});
+
 test("HEAD returns metadata without configuration body", async () => {
   const response = await worker.fetch(request("/", "HEAD"), env);
   assert.equal(response.status, 200);

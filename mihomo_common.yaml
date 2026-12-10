@@ -44,7 +44,7 @@ proxy-groups:
   - {name: "🇹🇼 TW", type: url-test, include-all-proxies: true, filter: "(?i)台湾|TW|Taiwan|Taipei|hinet", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
   - {name: "🇯🇵 JP", type: url-test, include-all-proxies: true, filter: "(?i)日本|JP|Japan|Tokyo|Osaka", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
   - {name: "🇸🇬 SG", type: url-test, include-all-proxies: true, filter: "(?i)新加坡|SG|Singapore", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
-  - {name: "🇺🇸 US", type: url-test, include-all-proxies: true, filter: "(?i)美国|US|United|Los|Seattle|York", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
+  - {name: "🇺🇸 US", type: url-test, include-all-proxies: true, filter: "(?i)美国|US|United|Los|洛杉矶|Seattle|York", url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
   - {name: "🧊 冷门节点", type: select, include-all-proxies: true, filter: "(?i)英国|GB|UK|阿根廷|AR|俄罗斯|RU|土耳其|TR|韩国|KR|印度|IN|德国|DE|加拿大|CA|澳大利亚|AU|法国|FR|乌克兰|UA"}
 
 rule-providers:
