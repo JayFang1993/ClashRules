@@ -44,10 +44,10 @@ dns:
     - 119.29.29.29
     - 223.5.5.5
   fallback:
-    - 8.8.8.8
-    - 1.1.1.1
     - tls://1.0.0.1:853
     - tls://dns.google:853
+    - https://cloudflare-dns.com/dns-query
+    - https://dns.google/dns-query
   fallback-filter:
     geoip: true
     geoip-code: CN
