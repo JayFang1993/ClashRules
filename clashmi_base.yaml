@@ -10,10 +10,12 @@ external-controller: 127.0.0.1:9090
 dns:
   enable: true
   ipv6: false
+  prefer-h3: false
   enhanced-mode: redir-host
   listen: 0.0.0.0:53
   fake-ip-range: 198.18.0.1/16
   use-hosts: true
+  use-system-hosts: true
   fake-ip-filter:
     - "*.lan"
     - "*.local"
@@ -21,38 +23,119 @@ dns:
     - +.sankuai.com
     - +.sankuai.info
     - +.51ping.com
+    - captive.apple.com
+    - +.push.apple.com
     - time.*.com
     - ntp.*.com
     - +.market.xiaomi.com
     - localhost.ptlogin2.qq.com
     - "*.msftncsi.com"
     - www.msftconnecttest.com
+  # Pure-IP bootstrap resolvers for domestic DoH hostnames (never domain names).
   default-nameserver:
-    - 119.29.29.29
     - 223.5.5.5
+    - 119.29.29.29
+  # Encrypted domestic DoH prevents carrier/Wi-Fi UDP-53 transparent DNS hijacking.
   nameserver:
-    - 119.29.29.29
-    - 223.5.5.5
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver-follow-policy: true
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
   nameserver-policy:
+    # Corporate, LAN, and iOS captive-portal detection stay on local system DNS.
     "+.sankuai.com":
       - system
     "+.sankuai.info":
       - system
     "+.51ping.com":
       - system
-  proxy-server-nameserver:
-    - 119.29.29.29
-    - 223.5.5.5
+    "+.local":
+      - system
+    "+.lan":
+      - system
+    "+.arpa":
+      - system
+    "localhost":
+      - system
+    "captive.apple.com":
+      - system
+    # Direct-by-default services whose Anycast/global IPs are not GeoIP CN:
+    # resolve via domestic DoH so fallback-filter does not force distant US/SG IPs.
+    "+.apple.com":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.icloud.com":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.icloud.com.cn":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.cdn-apple.com":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.mzstatic.com":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.aaplimg.com":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.zoom.us":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.zoom.com":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "+.zoom.com.cn":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+  # Route overseas DoH/DoT explicitly through the proxy tunnel using IP SAN endpoints,
+  # avoiding both direct GFW blocks/timeouts and local DNS bootstrap poisoning.
   fallback:
-    - tls://1.0.0.1:853
-    - tls://dns.google:853
-    - https://cloudflare-dns.com/dns-query
-    - https://dns.google/dns-query
+    - "https://1.1.1.1/dns-query#🌐 Default"
+    - "https://8.8.8.8/dns-query#🌐 Default"
+    - "tls://1.0.0.1:853#🌐 Default"
+    - "tls://8.8.4.4:853#🌐 Default"
   fallback-filter:
     geoip: true
     geoip-code: CN
     ipcidr:
+      - 0.0.0.0/8
+      - 127.0.0.0/8
       - 240.0.0.0/4
+    domain:
+      - +.google.com
+      - +.google
+      - +.googleapis.com
+      - +.gstatic.com
+      - +.googleusercontent.com
+      - +.youtube.com
+      - +.googlevideo.com
+      - +.chatgpt.com
+      - +.openai.com
+      - +.claude.ai
+      - +.anthropic.com
+      - +.x.com
+      - +.twitter.com
+      - +.twimg.com
+      - +.t.co
+      - +.github.com
+      - +.githubusercontent.com
+      - +.telegram.org
+      - +.t.me
+      - +.instagram.com
+      - +.cdninstagram.com
+      - +.facebook.com
+      - +.fbcdn.net
+      - +.tiktok.com
+      - +.netflix.com
+      - +.binance.com
+      - +.okx.com
+      - +.bybit.com
 
 # 域名嗅探：让 UDP/QUIC 443 流量也能提取 SNI 域名，命中 DOMAIN 规则
 sniffer:
@@ -65,6 +148,8 @@ sniffer:
     - +.51ping.com
     - +.local
     - +.lan
+    - captive.apple.com
+    - +.push.apple.com
   sniff:
     TLS:
       ports: [443, 8443]

@@ -91,6 +91,33 @@ test("serves per-client bases that share the same policy", async () => {
   assert.equal(policyOf(mac), policyOf(ios));
 });
 
+test("iOS DNS encrypts domestic resolvers, proxies IP-SAN fallbacks, and protects direct services", async () => {
+  const config = parseYaml(await (await worker.fetch(request("/clashmi.yaml"), env)).text());
+  const { dns } = config;
+  assert.equal(dns.enable, true);
+  assert.equal(dns["prefer-h3"], false);
+  assert.equal(dns["direct-nameserver-follow-policy"], true);
+  assert.ok(dns["default-nameserver"].every((ip) => /^\d+\.\d+\.\d+\.\d+$/.test(ip)));
+  for (const field of ["nameserver", "direct-nameserver", "proxy-server-nameserver"]) {
+    assert.ok(dns[field].length > 0 && dns[field].every((url) => url.startsWith("https://")), field);
+  }
+  assert.ok(dns.fallback.length > 0);
+  for (const entry of dns.fallback) {
+    assert.match(entry, /^(https|tls):\/\/\d+\.\d+\.\d+\.\d+(:\d+)?(\/dns-query)?#🌐 Default$/);
+  }
+  for (const corp of ["+.sankuai.com", "+.sankuai.info", "+.51ping.com", "captive.apple.com"]) {
+    assert.deepEqual(dns["nameserver-policy"][corp], ["system"], corp);
+  }
+  for (const directDomain of ["+.apple.com", "+.icloud.com", "+.zoom.us"]) {
+    assert.deepEqual(dns["nameserver-policy"][directDomain], dns.nameserver, directDomain);
+  }
+
+  const googleList = (await readFile(new URL("../rules/Google.list", import.meta.url), "utf8")).split(/\r?\n/);
+  assert.ok(googleList.includes("DOMAIN-SUFFIX,google"));
+  assert.ok(googleList.includes("IP-CIDR,8.8.8.8/32,no-resolve"));
+  assert.ok(googleList.includes("IP-CIDR,8.8.4.4/32,no-resolve"));
+});
+
 test("both clients default proxy rules to a manual VPS-only pool without cycles", async () => {
   const source = parseYaml(await readFile(new URL("../mihomo_common.yaml", import.meta.url), "utf8"));
   const protectedDefaults = new Map([
