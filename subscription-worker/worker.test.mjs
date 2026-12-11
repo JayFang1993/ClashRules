@@ -94,7 +94,9 @@ test("serves per-client bases that share the same policy", async () => {
 test("iOS DNS encrypts domestic resolvers, proxies IP-SAN fallbacks, and protects direct services", async () => {
   const config = parseYaml(await (await worker.fetch(request("/clashmi.yaml"), env)).text());
   const { dns } = config;
+  assert.equal(config.ipv6, true);
   assert.equal(dns.enable, true);
+  assert.equal(dns.ipv6, false);
   assert.equal(dns["prefer-h3"], false);
   assert.equal(dns["direct-nameserver-follow-policy"], true);
   assert.ok(dns["default-nameserver"].every((ip) => /^\d+\.\d+\.\d+\.\d+$/.test(ip)));

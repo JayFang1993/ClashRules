@@ -226,6 +226,9 @@ rules:
   - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
   - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
   - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
   - IP-CIDR,43.167.232.32/32,DIRECT,no-resolve
   - IP-CIDR,43.128.130.57/32,DIRECT,no-resolve
   # Fail QUIC (HTTP/3) fast instead of stalling: UDP 443 through the TCP-based

@@ -2,7 +2,9 @@
 # Clash Mi manages local HTTP/SOCKS listeners itself, so this template
 # intentionally omits port, socks-port, mixed-port, and bind-address.
 allow-lan: false
-ipv6: false
+# Claim the iOS TUN ::/0 IPv6 route so dual-stack 5G cellular never leaks cached/scoped
+# IPv6 connections outside the tunnel, while dns.ipv6: false keeps DNS answers IPv4-only.
+ipv6: true
 mode: Rule
 log-level: info
 external-controller: 127.0.0.1:9090
