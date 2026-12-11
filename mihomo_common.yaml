@@ -55,26 +55,28 @@ rule-providers:
     url: https://raw.githubusercontent.com/forecho/broker-rules/main/rule/Clash/Broker.yaml
     path: ./rule-cache/direct-source/Broker.yaml
     interval: 86400
-  Adobe: &text-source
+  Adobe: &own-source
     type: http
     behavior: classical
     format: text
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Adobe.list
     path: ./rule-cache/direct-source/Adobe.list
-    interval: 86400
-  LocalAreaNetwork:
-    <<: *text-source
+    interval: 3600
+  LocalAreaNetwork: &text-source
+    type: http
+    behavior: classical
+    format: text
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/LocalAreaNetwork.list
     path: ./rule-cache/direct-source/LocalAreaNetwork.list
+    interval: 86400
   UnBan:
     <<: *text-source
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/UnBan.list
     path: ./rule-cache/direct-source/UnBan.list
   Direct:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Direct.list
     path: ./rule-cache/direct-source/Direct.list
-    interval: 3600
   BanAD:
     <<: *text-source
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanAD.list
@@ -84,11 +86,11 @@ rule-providers:
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanProgramAD.list
     path: ./rule-cache/direct-source/BanProgramAD.list
   Proxy:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Proxy.list
     path: ./rule-cache/direct-source/Proxy.list
   Notion:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Notion.list
     path: ./rule-cache/direct-source/Notion.list
   Telegram:
@@ -96,19 +98,19 @@ rule-providers:
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Telegram.list
     path: ./rule-cache/direct-source/Telegram.list
   ChatGPT:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/ChatGPT.list
     path: ./rule-cache/direct-source/ChatGPT.list
   Claude:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Claude.list
     path: ./rule-cache/direct-source/Claude.list
   Gemini:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Gemini.list
     path: ./rule-cache/direct-source/Gemini.list
   AI:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/AI.list
     path: ./rule-cache/direct-source/AI.list
   Apple:
@@ -116,7 +118,7 @@ rule-providers:
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Apple.list
     path: ./rule-cache/direct-source/Apple.list
   YouTube:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/YouTube.list
     path: ./rule-cache/direct-source/YouTube.list
   Netflix:
@@ -124,23 +126,23 @@ rule-providers:
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Netflix.list
     path: ./rule-cache/direct-source/Netflix.list
   TikTok:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/TikTok.list
     path: ./rule-cache/direct-source/TikTok.list
   Instagram:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Instagram.list
     path: ./rule-cache/direct-source/Instagram.list
   X:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/X.list
     path: ./rule-cache/direct-source/X.list
   GitHub:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/GitHub.list
     path: ./rule-cache/direct-source/GitHub.list
   Speedtest:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Speedtest.list
     path: ./rule-cache/direct-source/Speedtest.list
   Steam:
@@ -148,15 +150,15 @@ rule-providers:
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Steam.list
     path: ./rule-cache/direct-source/Steam.list
   OKX:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/OKX.list
     path: ./rule-cache/direct-source/OKX.list
   Binance:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Binance.list
     path: ./rule-cache/direct-source/Binance.list
   Bybit:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Bybit.list
     path: ./rule-cache/direct-source/Bybit.list
   GoogleFCM:
@@ -164,15 +166,15 @@ rule-providers:
     url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/GoogleFCM.list
     path: ./rule-cache/direct-source/GoogleFCM.list
   Social:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Social.list
     path: ./rule-cache/direct-source/Social.list
   Cloudflare:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Cloudflare.list
     path: ./rule-cache/direct-source/Cloudflare.list
   Google:
-    <<: *text-source
+    <<: *own-source
     url: https://raw.githubusercontent.com/JayFang1993/ClashRules/main/rules/Google.list
     path: ./rule-cache/direct-source/Google.list
   Microsoft:
@@ -230,6 +232,16 @@ rules:
   # REALITY tunnel just times out, so clients fall back to HTTP/2 immediately.
   # Corporate, Zoom and LAN rules above still resolve to DIRECT first.
   - AND,((NETWORK,udp),(DST-PORT,443)),REJECT
+  # Block iCloud Private Relay / Safari tracker relay cleanly (paired with DNS
+  # NXDOMAIN) and keep .apple TLD on Apple policy so Safari never deadlocks on a
+  # split-brain US Safe Browsing token + broken China DIRECT mask.icloud.com tunnel.
+  - DOMAIN,mask.icloud.com,REJECT
+  - DOMAIN,mask-h2.icloud.com,REJECT
+  - DOMAIN,mask-api.icloud.com,REJECT
+  - DOMAIN-SUFFIX,apple,🍎 Apple
+  - DOMAIN,accounts.youtube.com,🔎 Google
+  - DOMAIN-SUFFIX,app-analytics-services.com,🔎 Google
+  - DOMAIN-SUFFIX,app-measurement.com,🔎 Google
   - DOMAIN-SUFFIX,qingyingyong.net,♻️ 自动选择
   - DOMAIN-SUFFIX,workers.dev,♻️ 自动选择
   - RULE-SET,Broker,🚀 手动选择

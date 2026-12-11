@@ -108,12 +108,21 @@ test("iOS DNS encrypts domestic resolvers, proxies IP-SAN fallbacks, and protect
   for (const corp of ["+.sankuai.com", "+.sankuai.info", "+.51ping.com", "captive.apple.com"]) {
     assert.deepEqual(dns["nameserver-policy"][corp], ["system"], corp);
   }
-  for (const directDomain of ["+.apple.com", "+.icloud.com", "+.zoom.us"]) {
+  for (const relay of ["mask.icloud.com", "mask-h2.icloud.com", "mask-api.icloud.com"]) {
+    assert.ok(dns["fake-ip-filter"].includes(relay), relay);
+    assert.deepEqual(dns["nameserver-policy"][relay], ["rcode://name_error"], relay);
+    assert.ok(config.rules.indexOf(`DOMAIN,${relay},REJECT`) < config.rules.indexOf("RULE-SET,Apple,🍎 Apple"), relay);
+  }
+  for (const directDomain of ["+.apple", "+.apple.com", "+.icloud.com", "+.zoom.us"]) {
     assert.deepEqual(dns["nameserver-policy"][directDomain], dns.nameserver, directDomain);
   }
+  assert.ok(config.rules.indexOf("DOMAIN-SUFFIX,apple,🍎 Apple") >= 0);
+  assert.ok(config.rules.indexOf("DOMAIN,accounts.youtube.com,🔎 Google") < config.rules.indexOf("RULE-SET,YouTube,🎬 YouTube"));
 
   const googleList = (await readFile(new URL("../rules/Google.list", import.meta.url), "utf8")).split(/\r?\n/);
   assert.ok(googleList.includes("DOMAIN-SUFFIX,google"));
+  assert.ok(googleList.includes("DOMAIN,accounts.youtube.com"));
+  assert.ok(googleList.includes("DOMAIN-SUFFIX,app-measurement.com"));
   assert.ok(googleList.includes("IP-CIDR,8.8.8.8/32,no-resolve"));
   assert.ok(googleList.includes("IP-CIDR,8.8.4.4/32,no-resolve"));
 });

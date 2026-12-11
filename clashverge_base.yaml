@@ -28,6 +28,9 @@ dns:
     - +.sankuai.com
     - +.sankuai.info
     - +.51ping.com
+    - mask.icloud.com
+    - mask-h2.icloud.com
+    - mask-api.icloud.com
     - "*.lan"
     - "*.local"
   nameserver-policy:
@@ -37,6 +40,12 @@ dns:
       - system
     "+.51ping.com":
       - system
+    "mask.icloud.com":
+      - rcode://name_error
+    "mask-h2.icloud.com":
+      - rcode://name_error
+    "mask-api.icloud.com":
+      - rcode://name_error
 
 # Domain sniffing keeps UDP/QUIC 443 traffic on domain rules while TUN is on.
 sniffer:

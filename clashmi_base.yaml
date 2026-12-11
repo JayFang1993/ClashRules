@@ -25,6 +25,10 @@ dns:
     - +.51ping.com
     - captive.apple.com
     - +.push.apple.com
+    - +.safebrowsing.apple
+    - mask.icloud.com
+    - mask-h2.icloud.com
+    - mask-api.icloud.com
     - time.*.com
     - ntp.*.com
     - +.market.xiaomi.com
@@ -64,8 +68,19 @@ dns:
       - system
     "captive.apple.com":
       - system
+    # Return Apple's official RFC NXDOMAIN signal for iCloud Private Relay / Safari
+    # tracker relay so iOS disables MASQUE immediately instead of hanging Safari.
+    "mask.icloud.com":
+      - rcode://name_error
+    "mask-h2.icloud.com":
+      - rcode://name_error
+    "mask-api.icloud.com":
+      - rcode://name_error
     # Direct-by-default services whose Anycast/global IPs are not GeoIP CN:
     # resolve via domestic DoH so fallback-filter does not force distant US/SG IPs.
+    "+.apple":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
     "+.apple.com":
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
@@ -93,13 +108,11 @@ dns:
     "+.zoom.com.cn":
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
-  # Route overseas DoH/DoT explicitly through the proxy tunnel using IP SAN endpoints,
-  # avoiding both direct GFW blocks/timeouts and local DNS bootstrap poisoning.
+  # Keep fallback on persistent HTTP/2 IP-SAN DoH over the proxy tunnel (omitting
+  # redundant :853 DoT entries avoids aborted TCP handshakes on every DNS race).
   fallback:
     - "https://1.1.1.1/dns-query#🌐 Default"
     - "https://8.8.8.8/dns-query#🌐 Default"
-    - "tls://1.0.0.1:853#🌐 Default"
-    - "tls://8.8.4.4:853#🌐 Default"
   fallback-filter:
     geoip: true
     geoip-code: CN
@@ -113,6 +126,8 @@ dns:
       - +.googleapis.com
       - +.gstatic.com
       - +.googleusercontent.com
+      - +.app-analytics-services.com
+      - +.app-measurement.com
       - +.youtube.com
       - +.googlevideo.com
       - +.chatgpt.com
