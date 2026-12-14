@@ -129,7 +129,7 @@ test("iOS DNS encrypts domestic resolvers, proxies IP-SAN fallbacks, and protect
   assert.ok(googleList.includes("IP-CIDR,8.8.4.4/32,no-resolve"));
 });
 
-test("both clients default proxy rules to a manual VPS-only pool without cycles", async () => {
+test("both clients default proxy rules to an auto url-test VPS-only pool without cycles", async () => {
   const source = parseYaml(await readFile(new URL("../mihomo_common.yaml", import.meta.url), "utf8"));
   const protectedDefaults = new Map([
     ["🍎 Apple", "DIRECT"], ["🎮 Steam", "DIRECT"], ["🪟 Microsoft", "DIRECT"],
@@ -141,8 +141,12 @@ test("both clients default proxy rules to a manual VPS-only pool without cycles"
     assert.deepEqual(config.rules, source.rules);
     const groups = new Map(config["proxy-groups"].map((group) => [group.name, group]));
     const pool = groups.get("🏠 自建节点");
-    assert.equal(pool.type, "select");
+    assert.equal(pool.type, "url-test");
     assert.deepEqual(pool.proxies, ["VPS-Tokyo", "VPS-KR"]);
+    assert.equal(pool.url, "https://www.gstatic.com/generate_204");
+    assert.equal(pool.interval, 600);
+    assert.equal(pool.tolerance, 50);
+    assert.equal(pool.lazy, true);
     assert.equal(pool.use, undefined);
     assert.equal(pool["include-all-providers"], undefined);
     assert.equal(pool["include-all-proxies"], undefined);
@@ -183,7 +187,15 @@ test("self-built names are YAML-quoted and remain ordered without airport expans
   ];
   const config = parseYaml(await (await worker.fetch(request(), { ...env, VPS_NODES: JSON.stringify(nodes) })).text());
   const pool = config["proxy-groups"].find((group) => group.name === "🏠 自建节点");
-  assert.deepEqual(pool, { name: "🏠 自建节点", type: "select", proxies: nodes.map((node) => node.name) });
+  assert.deepEqual(pool, {
+    name: "🏠 自建节点",
+    type: "url-test",
+    proxies: nodes.map((node) => node.name),
+    url: "https://www.gstatic.com/generate_204",
+    interval: 600,
+    tolerance: 50,
+    lazy: true,
+  });
 });
 
 test("replacing VPS secrets removes retired nodes from both clients without changing policies", async () => {

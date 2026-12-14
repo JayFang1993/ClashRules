@@ -6,7 +6,7 @@ profile:
 
 proxy-groups:
   # The subscription Worker pins this group to VPS_NODES only, never airport providers.
-  - {name: "🏠 自建节点", type: select, include-all-proxies: true}
+  - {name: "🏠 自建节点", type: url-test, include-all-proxies: true, url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}
   - {name: "📦 Notion", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", DIRECT]}
   - {name: "🍎 Apple", type: select, proxies: [DIRECT, "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点", "🌐 Default"]}
   - {name: "🤖 ChatGPT", type: select, proxies: ["🌐 Default", "🇭🇰 HK", "🇹🇼 TW", "🇯🇵 JP", "🇸🇬 SG", "🇺🇸 US", "🧊 冷门节点"]}

@@ -29,10 +29,18 @@ export function buildConfiguration(env, base = defaultClient.base) {
       || node.port < 1 || node.port > 65535) throw new Error("Invalid VPS node");
     names.add(node.name);
   }
-  // Pin the manual self-built pool to private VPS names before expanding airport pools.
+  // Pin the auto-selected self-built pool to private VPS names before expanding airport pools.
   const policy = commonPolicy.replace(
-    '- {name: "🏠 自建节点", type: select, include-all-proxies: true}',
-    `- ${JSON.stringify({ name: "🏠 自建节点", type: "select", proxies: [...names] })}`,
+    '- {name: "🏠 自建节点", type: url-test, include-all-proxies: true, url: "https://www.gstatic.com/generate_204", interval: 600, tolerance: 50, lazy: true}',
+    `- ${JSON.stringify({
+      name: "🏠 自建节点",
+      type: "url-test",
+      proxies: [...names],
+      url: "https://www.gstatic.com/generate_204",
+      interval: 600,
+      tolerance: 50,
+      lazy: true,
+    })}`,
   ).replaceAll(
     "include-all-proxies: true",
     "include-all-proxies: true, include-all-providers: true",
