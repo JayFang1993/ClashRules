@@ -3,6 +3,7 @@
 # Keep DNS, TUN and listener settings in each client's local configuration.
 profile:
   store-selected: true
+  store-fake-ip: true
 
 proxy-groups:
   # The subscription Worker pins this group to VPS_NODES only, never airport providers.

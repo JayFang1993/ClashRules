@@ -41,7 +41,7 @@ test("serves complete YAML anonymously with independent providers", async () => 
   const directIpRule = text.indexOf("IP-CIDR,43.128.130.57/32,DIRECT,no-resolve");
   assert.ok(directIpRule >= 0 && directIpRule < text.indexOf("RULE-SET,Broker,"));
   assert.match(text, /dns:\n  enable: true/);
-  assert.match(text, /enhanced-mode: redir-host/);
+  assert.match(text, /enhanced-mode: fake-ip/);
   assert.ok(!text.includes("api.v1.mk") && !text.includes("url.v1.mk"));
   assert.ok(!text.includes("geosite:"));
   assert.ok(!/^tun:|^mixed-port:|^port:|^socks-port:/m.test(text));
@@ -94,14 +94,20 @@ test("serves per-client bases that share the same policy", async () => {
 test("iOS DNS encrypts domestic resolvers, proxies IP-SAN fallbacks, and protects direct services", async () => {
   const config = parseYaml(await (await worker.fetch(request("/clashmi.yaml"), env)).text());
   const { dns } = config;
+  assert.equal(config.profile["store-fake-ip"], true);
   assert.equal(config.ipv6, true);
   assert.equal(dns.enable, true);
   assert.equal(dns.ipv6, false);
   assert.equal(dns["prefer-h3"], false);
+  assert.equal(dns["cache-algorithm"], "arc");
+  assert.equal(dns["enhanced-mode"], "fake-ip");
+  assert.equal(dns["fake-ip-filter-mode"], "blacklist");
   assert.equal(dns["direct-nameserver-follow-policy"], true);
   assert.ok(dns["default-nameserver"].every((ip) => /^\d+\.\d+\.\d+\.\d+$/.test(ip)));
-  for (const field of ["nameserver", "direct-nameserver", "proxy-server-nameserver"]) {
-    assert.ok(dns[field].length > 0 && dns[field].every((url) => url.startsWith("https://")), field);
+  assert.ok(dns.nameserver.length > 0 && dns.nameserver.every((url) => url.startsWith("https://")));
+  for (const field of ["direct-nameserver", "proxy-server-nameserver"]) {
+    assert.ok(dns[field].some((entry) => /^\d+\.\d+\.\d+\.\d+$/.test(entry)), `${field} fast UDP`);
+    assert.ok(dns[field].some((entry) => entry.startsWith("https://")), `${field} encrypted DoH`);
   }
   assert.ok(dns.fallback.length > 0);
   for (const entry of dns.fallback) {
@@ -116,7 +122,7 @@ test("iOS DNS encrypts domestic resolvers, proxies IP-SAN fallbacks, and protect
     assert.ok(config.rules.indexOf(`DOMAIN,${relay},REJECT`) < config.rules.indexOf("RULE-SET,Apple,🍎 Apple"), relay);
   }
   for (const directDomain of ["+.apple", "+.apple.com", "+.icloud.com", "+.zoom.us"]) {
-    assert.deepEqual(dns["nameserver-policy"][directDomain], dns.nameserver, directDomain);
+    assert.deepEqual(dns["nameserver-policy"][directDomain], dns["direct-nameserver"], directDomain);
   }
   assert.ok(config.rules.indexOf("DOMAIN-SUFFIX,apple,🍎 Apple") >= 0);
   assert.ok(config.rules.indexOf("DOMAIN,accounts.youtube.com,🔎 Google") < config.rules.indexOf("RULE-SET,YouTube,🎬 YouTube"));

@@ -13,43 +13,80 @@ dns:
   enable: true
   ipv6: false
   prefer-h3: false
-  enhanced-mode: redir-host
+  cache-algorithm: arc
+  enhanced-mode: fake-ip
   listen: 0.0.0.0:53
   fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
   use-hosts: true
   use-system-hosts: true
   fake-ip-filter:
     - "*.lan"
     - "*.local"
     - "*.arpa"
+    - "*.localdomain"
+    - localhost
     - +.sankuai.com
     - +.sankuai.info
     - +.51ping.com
     - captive.apple.com
+    - connectivitycheck.gstatic.com
     - +.push.apple.com
     - +.safebrowsing.apple
     - mask.icloud.com
     - mask-h2.icloud.com
     - mask-api.icloud.com
+    - time.*.apple.com
+    - time-ios.apple.com
+    - mesu.apple.com
+    - swscan.apple.com
+    - swdist.apple.com
+    - +.zoom.us
+    - +.zoom.com
+    - +.zoom.com.cn
+    - +.stun.*.*
+    - +.stun.*.*.*
+    - +.stun.*.*.*.*
+    - stun.l.google.com
+    - "*.stun.l.google.com"
     - time.*.com
+    - time.*.gov
+    - time.*.edu.cn
     - ntp.*.com
+    - "*.ntp.org.cn"
+    - +.pool.ntp.org
     - +.market.xiaomi.com
     - localhost.ptlogin2.qq.com
+    - localhost.sec.qq.com
     - "*.msftncsi.com"
+    - +.msftncsi.com
+    - +.msftconnecttest.com
     - www.msftconnecttest.com
+    - +.music.163.com
+    - "*.126.net"
+    - +.srv.nintendo.net
+    - +.stun.playstation.net
+    - xbox.*.*.microsoft.com
+    - +.xboxlive.com
   # Pure-IP bootstrap resolvers for domestic DoH hostnames (never domain names).
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
-  # Encrypted domestic DoH prevents carrier/Wi-Fi UDP-53 transparent DNS hijacking.
+  # Encrypted domestic DoH protects GEOIP,CN fallback checks from UDP-53 hijacking.
   nameserver:
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
+  # Race fast UDP with encrypted DoH for already-matched DIRECT & proxy-server domains
+  # (like OpenClash), avoiding cold TLS handshake stalls when iOS wakes from sleep.
   direct-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
   direct-nameserver-follow-policy: true
   proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
   nameserver-policy:
@@ -79,35 +116,55 @@ dns:
     "mask-api.icloud.com":
       - rcode://name_error
     # Direct-by-default services whose Anycast/global IPs are not GeoIP CN:
-    # resolve via domestic DoH so fallback-filter does not force distant US/SG IPs.
+    # race domestic UDP + DoH so cold wakeups resolve in ~10ms without US/SG fallback.
     "+.apple":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.apple.com":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.icloud.com":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.icloud.com.cn":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.cdn-apple.com":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.mzstatic.com":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.aaplimg.com":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.zoom.us":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.zoom.com":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
     "+.zoom.com.cn":
+      - 223.5.5.5
+      - 119.29.29.29
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
   # Keep fallback on persistent HTTP/2 IP-SAN DoH over the proxy tunnel (omitting
