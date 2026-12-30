@@ -84,7 +84,10 @@ test("serves per-client bases that share the same policy", async () => {
   const ios = await (await worker.fetch(request("/clashmi.yaml"), env)).text();
   const mac = await (await worker.fetch(request("/clashverge.yaml"), env)).text();
   assert.match(ios, /dns:\n  enable: true/);
-  assert.match(mac, /dns:\n  enable: false/);
+  assert.match(ios, /enhanced-mode: fake-ip/);
+  assert.match(mac, /dns:\n  enable: true/);
+  assert.match(mac, /enhanced-mode: redir-host/);
+  assert.match(mac, /use-system-hosts: true/);
   assert.match(mac, /RULE-SET,Claude,🧡 Claude/);
   assert.ok(!/^tun:|^mixed-port:|^port:|^socks-port:/m.test(mac));
   const policyOf = (text) => text.slice(text.indexOf("\nrules:")).trim();
